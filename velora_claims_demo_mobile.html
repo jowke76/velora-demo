@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Velora Insurance — AI Claims Platform (Mobile Demo)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --velora-navy: #0B1E3F;
+    --velora-navy-2: #12305C;
+    --velora-ivory: #F7F4EE;
+    --velora-copper: #B8865A;
+    --velora-copper-dark: #8F6740;
+    --velora-teal: #1F6B6E;
+    --velora-red: #B23A3A;
+    --velora-green: #2F7D5B;
+    --velora-amber: #C08A2E;
+    --velora-grey: #5A6073;
+    --velora-border: #E5E1D8;
+  }
+  html, body { background: var(--velora-ivory); font-family: 'Inter', sans-serif; color: var(--velora-navy); }
+  .font-display { font-family: 'Playfair Display', serif; }
+  .bg-navy { background: var(--velora-navy); }
+  .bg-navy-2 { background: var(--velora-navy-2); }
+  .bg-ivory { background: var(--velora-ivory); }
+  .bg-copper { background: var(--velora-copper); }
+  .text-navy { color: var(--velora-navy); }
+  .text-copper { color: var(--velora-copper); }
+  .text-teal { color: var(--velora-teal); }
+  .text-ivory { color: var(--velora-ivory); }
+  .text-ivory h1, .text-ivory h2, .text-ivory h3, .text-ivory p, .text-ivory span, .text-ivory div, .text-ivory b, .text-ivory strong, .text-ivory li, .text-ivory ol, .text-ivory ul { color: inherit; }
+  .border-velora { border-color: var(--velora-border); }
+  .shadow-card { box-shadow: 0 1px 2px rgba(11,30,63,.04), 0 8px 24px rgba(11,30,63,.06); }
+  .chip { display:inline-flex; align-items:center; gap:.35rem; font-size:.7rem; font-weight:500; padding:.2rem .55rem; border-radius:999px; border:1px solid var(--velora-border); background:#fff; }
+  .dot { width:.5rem; height:.5rem; border-radius:999px; display:inline-block; }
+  .scrollbar-thin::-webkit-scrollbar { width:6px; height:6px; }
+  .scrollbar-thin::-webkit-scrollbar-thumb { background: #d1ccc0; border-radius:6px; }
+  .progress-line { position: relative; }
+  .progress-line::before {
+    content:""; position:absolute; left:14px; top:8px; bottom:8px; width:2px;
+    background: linear-gradient(to bottom, var(--velora-copper) 0%, var(--velora-copper) 50%, #E5E1D8 50%, #E5E1D8 100%);
+    background-size: 100% 12px;
+  }
+  .btn-primary { background: var(--velora-navy); color:#F7F4EE; padding:.6rem 1.1rem; border-radius:.5rem; font-weight:500; font-size:.875rem; }
+  .btn-primary:hover { background: var(--velora-navy-2); }
+  .btn-copper { background: var(--velora-copper); color:#fff; padding:.6rem 1.1rem; border-radius:.5rem; font-weight:500; font-size:.875rem; }
+  .btn-copper:hover { background: var(--velora-copper-dark); }
+  .btn-outline { border:1px solid var(--velora-navy); color: var(--velora-navy); padding:.55rem 1rem; border-radius:.5rem; font-weight:500; font-size:.875rem; background:#fff; }
+  .btn-danger { background: var(--velora-red); color:#fff; padding:.6rem 1.1rem; border-radius:.5rem; font-weight:500; font-size:.875rem; }
+  .btn-ghost { color: var(--velora-navy); padding:.55rem 1rem; border-radius:.5rem; font-weight:500; font-size:.875rem; }
+  .btn-ghost:hover { background: rgba(11,30,63,.05); }
+  .pulse-dot { animation: pulse 1.6s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.35;} }
+  .bar { animation: slidein .5s ease-out; }
+  @keyframes slidein { from { transform: translateY(8px); opacity:0; } to { transform: translateY(0); opacity:1; } }
+  .tab-active { border-bottom: 2px solid var(--velora-copper); color: var(--velora-navy); font-weight:600; }
+  .tab-inactive { border-bottom: 2px solid transparent; color: var(--velora-grey); }
+  .kpi-card { background:#fff; border:1px solid var(--velora-border); border-radius: 12px; padding:1.25rem 1.4rem; }
+  .modal-backdrop { background: rgba(11,30,63,.55); backdrop-filter: blur(2px); }
+  .step-dot { width:28px; height:28px; border-radius:999px; display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:600; color:#fff; flex-shrink:0; z-index:1; }
+  .step-done { background: var(--velora-green); }
+  .step-active { background: var(--velora-copper); box-shadow: 0 0 0 6px rgba(184,134,90,.18); }
+  .step-pending { background: #C4BFB3; }
+  .step-warn { background: var(--velora-amber); }
+  .step-block { background: var(--velora-red); }
+  .doc-thumb { background:#fff; border:1px solid var(--velora-border); border-radius:8px; padding:.75rem; font-size:.8rem; display:flex; align-items:center; gap:.6rem; cursor:pointer; transition: all .15s; }
+  .doc-thumb:hover { border-color: var(--velora-copper); transform: translateY(-1px); }
+  .gradient-navy { background: linear-gradient(135deg, #0B1E3F 0%, #12305C 60%, #1F3B6B 100%); }
+  .risk-low { color: var(--velora-green); }
+  .risk-med { color: var(--velora-amber); }
+  .risk-high { color: var(--velora-red); }
+  .tiny { font-size: .7rem; letter-spacing:.04em; }
+  details > summary { list-style: none; cursor: pointer; }
+  details > summary::-webkit-details-marker { display: none; }
+  .fade-enter { opacity:0; transform: translateY(4px); transition: all .25s ease; }
+  .fade-enter.in { opacity:1; transform: translateY(0); }
+  input, textarea, select { font-family: inherit; }
+  .demo-watermark { position: fixed; bottom: 10px; right: 14px; font-size: .62rem; letter-spacing:.2em; color: rgba(11,30,63,.35); pointer-events: none; z-index:100; }
+  .nav-btn { color: var(--velora-ivory); transition: background-color .15s, color .15s; }
+  .nav-btn.active { background: var(--velora-copper); color: #fff; font-weight: 600; }
+  .breadcrumb { display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; background:#fff; border:1px solid var(--velora-border); border-radius:10px; padding:.55rem .85rem; margin-bottom:1.25rem; box-shadow: 0 1px 2px rgba(11,30,63,.04); }
+  .breadcrumb a, .breadcrumb button { color: var(--velora-navy); font-size:.82rem; font-weight:500; cursor:pointer; background:transparent; border:0; padding:0; }
+  .breadcrumb a:hover, .breadcrumb button:hover { color: var(--velora-copper); }
+  .breadcrumb .sep { color: var(--velora-grey); font-size:.7rem; }
+  .breadcrumb .current { color: var(--velora-grey); font-size:.82rem; }
+  .back-btn { display:inline-flex; align-items:center; gap:.4rem; border:1px solid var(--velora-navy); color:var(--velora-navy); background:#fff; padding:.4rem .8rem; border-radius:.5rem; font-weight:500; font-size:.82rem; cursor:pointer; }
+  .back-btn:hover { background: var(--velora-navy); color: var(--velora-ivory); }
+
+  /* ============ MOBILE OVERRIDES ============ */
+  .mobile-tabbar { display: none; }
+  @media (max-width: 900px) {
+    /* compact header on mobile */
+    header .max-w-\[1400px\] { padding: 0.5rem 0.75rem; gap: 0.5rem; flex-wrap: wrap; }
+    header nav { display: none !important; }              /* hide top role tabs — bottom bar takes over */
+    header .hidden.lg\:flex { display: none !important; } /* hide desktop compliance chips */
+    header .flex.items-center.gap-1.text-xs { margin-left: auto; } /* push lang switcher right */
+    header .tiny.uppercase.opacity-70 { display: none; }  /* hide "Intelligent Claims · Zürich" subtitle */
+    header .font-display.text-xl { font-size: 1.05rem; }
+    header .w-9.h-9 { width: 2rem; height: 2rem; }
+
+    /* app padding */
+    #app { padding: 0.75rem 0.75rem 5rem 0.75rem !important; } /* leave room for bottom tab bar */
+
+    /* landing hero */
+    #app .gradient-navy { padding: 1.5rem 1.25rem !important; border-radius: 1rem !important; }
+    #app .font-display.text-5xl { font-size: 1.85rem !important; line-height: 1.15 !important; }
+    #app .font-display.text-3xl { font-size: 1.4rem !important; }
+    #app .font-display.text-2xl { font-size: 1.2rem !important; }
+    #app .font-display.text-xl { font-size: 1.05rem !important; }
+    #app .text-sm, #app .text-xs { font-size: 0.8rem !important; }
+    #app .p-10 { padding: 1.25rem !important; }
+    #app .p-8 { padding: 1rem !important; }
+    #app .p-6 { padding: 0.9rem !important; }
+    #app .gap-8, #app .gap-6 { gap: 0.9rem !important; }
+    #app .mt-10 { margin-top: 1.25rem !important; }
+
+    /* collapse desktop grids */
+    #app .grid.grid-cols-3,
+    #app .grid.grid-cols-12,
+    #app .md\:grid-cols-2,
+    #app .lg\:grid-cols-3 { grid-template-columns: 1fr !important; }
+    #app [class*="col-span-"] { grid-column: span 1 / span 1 !important; }
+
+    /* claimant wizard tweaks */
+    #app main.col-span-12 { width: 100%; }
+    #app aside .sticky { position: static !important; }
+    #app aside .font-display.text-2xl { font-size: 1.1rem !important; }
+    #app aside ol { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 0.35rem; }
+    #app aside ol li { flex-direction: column; text-align: center; gap: 0.25rem !important; font-size: 0.6rem !important; }
+    #app aside ol li span:last-child { display: none; }   /* hide long step labels on mobile */
+
+    /* operator console */
+    #app aside.col-span-12.lg\:col-span-3 { order: 2; }
+    #app main.col-span-12.lg\:col-span-9 { order: 1; }
+    #app .max-h-\[70vh\] { max-height: 40vh !important; }
+    #app .xl\:col-span-7, #app .xl\:col-span-5 { grid-column: span 1 / span 1 !important; }
+
+    /* charts fit */
+    #app canvas { max-width: 100% !important; height: auto !important; }
+
+    /* breadcrumb compact */
+    .breadcrumb { padding: 0.4rem 0.55rem; font-size: 0.75rem; }
+    .breadcrumb .sep, .breadcrumb a, .breadcrumb .current { display: none; }
+    .back-btn { width: 100%; justify-content: center; font-size: 0.85rem; padding: 0.55rem; }
+
+    /* buttons: tap target */
+    button, .btn-primary, .btn-copper, .btn-outline, .btn-ghost, .btn-danger { min-height: 42px; }
+    #app .flex.gap-3.flex-wrap > button,
+    #app .flex.gap-3.flex-wrap > .btn-primary,
+    #app .flex.gap-3.flex-wrap > .btn-copper,
+    #app .flex.gap-3.flex-wrap > .btn-outline,
+    #app .flex.gap-3.flex-wrap > .btn-ghost { width: 100%; }
+
+    /* demo banner smaller */
+    body > div.bg-\[\#B23A3A\] { font-size: 0.65rem !important; padding: 0.4rem 0.5rem !important; line-height: 1.2; }
+
+    /* tables scroll */
+    #app table { display: block; overflow-x: auto; white-space: nowrap; }
+
+    /* modal fits phone */
+    #doc-modal > div { width: 96vw !important; max-width: 96vw !important; max-height: 92vh !important; }
+
+    /* footer stacks */
+    footer .max-w-\[1400px\] { flex-direction: column; align-items: flex-start; gap: 0.35rem; font-size: 0.65rem; }
+
+    /* watermark hidden (covered by bottom bar) */
+    .demo-watermark { display: none; }
+
+    /* ===== bottom tab bar ===== */
+    .mobile-tabbar {
+      display: flex;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--velora-navy);
+      border-top: 1px solid var(--velora-navy-2);
+      z-index: 60;
+      justify-content: space-around;
+      padding: 0.3rem 0.25rem calc(0.3rem + env(safe-area-inset-bottom));
+      box-shadow: 0 -2px 10px rgba(11,30,63,.12);
+    }
+    .mobile-tabbar button {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      color: var(--velora-ivory);
+      font-size: 0.62rem;
+      letter-spacing: 0.02em;
+      padding: 0.35rem 0.15rem;
+      border-radius: 0.5rem;
+      background: transparent;
+      opacity: 0.7;
+    }
+    .mobile-tabbar button .mt-ico { font-size: 1.15rem; line-height: 1; }
+    .mobile-tabbar button.active {
+      background: var(--velora-copper);
+      color: #fff;
+      opacity: 1;
+      font-weight: 600;
+    }
+  }
+</style>
+</head>
+<body class="antialiased">
+
+<!-- DEMO BANNER -->
+<div class="bg-[#B23A3A] text-white text-xs tracking-wide py-1.5 text-center font-medium">
+  DEMO ENVIRONMENT — SYNTHETIC DATA ONLY — NO REAL PERSONAL OR HEALTH DATA — WATERMARKED MATERIALS
+</div>
+
+<!-- HEADER -->
+<header class="bg-navy text-ivory">
+  <div class="max-w-[1400px] mx-auto px-6 py-3 flex items-center gap-6">
+    <!-- Logo -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-md flex items-center justify-center" style="background:#B8865A;">
+        <span class="font-display text-lg font-bold text-white">V</span>
+      </div>
+      <div>
+        <div class="font-display text-xl font-semibold leading-none tracking-wide">Velora</div>
+        <div class="tiny uppercase opacity-70 leading-none mt-0.5">Intelligent Claims · Zürich</div>
+      </div>
+    </div>
+
+    <!-- Role switcher -->
+    <nav class="flex-1 flex items-center gap-1 ml-6">
+      <button onclick="setView('home')" id="nav-home" class="nav-btn px-3 py-1.5 text-sm rounded-md hover:bg-white/10">⌂ Home</button>
+      <button onclick="setView('claimant')" id="nav-claimant" class="nav-btn px-3 py-1.5 text-sm rounded-md hover:bg-white/10">Claimant Portal</button>
+      <button onclick="setView('operator')" id="nav-operator" class="nav-btn px-3 py-1.5 text-sm rounded-md hover:bg-white/10">Operator</button>
+      <button onclick="setView('leader')" id="nav-leader" class="nav-btn px-3 py-1.5 text-sm rounded-md hover:bg-white/10">Leader</button>
+      <button onclick="setView('clevel')" id="nav-clevel" class="nav-btn px-3 py-1.5 text-sm rounded-md hover:bg-white/10">C-Level</button>
+    </nav>
+
+    <!-- Language switcher -->
+    <div class="flex items-center gap-1 text-xs">
+      <button onclick="setLang('EN')" id="lang-EN" class="px-2 py-1 rounded">EN</button>
+      <button onclick="setLang('DE')" id="lang-DE" class="px-2 py-1 rounded opacity-60">DE</button>
+      <button onclick="setLang('FR')" id="lang-FR" class="px-2 py-1 rounded opacity-60">FR</button>
+      <button onclick="setLang('IT')" id="lang-IT" class="px-2 py-1 rounded opacity-60">IT</button>
+    </div>
+
+    <!-- Compliance badges -->
+    <div class="hidden lg:flex items-center gap-1.5">
+      <span class="chip" style="background:#0B1E3F;color:#F7F4EE;border-color:#12305C;">ISO 42001</span>
+      <span class="chip" style="background:#0B1E3F;color:#F7F4EE;border-color:#12305C;">SOC 2 T-II</span>
+      <span class="chip" style="background:#0B1E3F;color:#F7F4EE;border-color:#12305C;">EU AI Act</span>
+    </div>
+  </div>
+</header>
+
+<div id="app" class="max-w-[1400px] mx-auto px-6 py-8"></div>
+
+<!-- FOOTER -->
+<footer class="border-t border-velora bg-white/50 mt-12">
+  <div class="max-w-[1400px] mx-auto px-6 py-6 text-xs text-[var(--velora-grey)] flex flex-wrap items-center gap-x-6 gap-y-2 justify-between">
+    <div>© Velora Insurance AG (fictional) · Bahnhofstrasse, Zürich · Swiss FINMA regulated · Pan-EU operations</div>
+    <div class="flex items-center gap-4">
+      <span>ISO/IEC 42001:2023</span>
+      <span>SOC 2 Type II</span>
+      <span>EU AI Act (Reg. 2024/1689)</span>
+      <span>GDPR · revFADP · DORA · Solvency II · IDD</span>
+    </div>
+  </div>
+</footer>
+
+<div class="demo-watermark">VELORA · DEMO · WATERMARK</div>
+
+<!-- Mobile bottom tab bar -->
+<nav class="mobile-tabbar" aria-label="Primary">
+  <button onclick="setView('home')" id="tab-home"><span class="mt-ico">⌂</span><span>Home</span></button>
+  <button onclick="setView('claimant')" id="tab-claimant"><span class="mt-ico">📝</span><span>Claim</span></button>
+  <button onclick="setView('operator')" id="tab-operator"><span class="mt-ico">🛠</span><span>Operator</span></button>
+  <button onclick="setView('leader')" id="tab-leader"><span class="mt-ico">📊</span><span>Leader</span></button>
+  <button onclick="setView('clevel')" id="tab-clevel"><span class="mt-ico">★</span><span>C-Level</span></button>
+</nav>
+
+<!-- Document viewer modal -->
+<div id="doc-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop">
+  <div class="bg-white rounded-xl w-[860px] max-h-[88vh] overflow-hidden shadow-2xl flex flex-col">
+    <div class="flex items-center justify-between px-5 py-3 border-b border-velora">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded bg-[#0B1E3F] text-white flex items-center justify-center text-xs font-bold">PDF</div>
+        <div>
+          <div id="doc-title" class="font-semibold text-sm text-navy"></div>
+          <div id="doc-meta" class="tiny uppercase text-[var(--velora-grey)]"></div>
+        </div>
+      </div>
+      <button onclick="closeDoc()" class="btn-ghost text-xl">×</button>
+    </div>
+    <div class="overflow-auto scrollbar-thin p-6 bg-[#FAF7F1]" id="doc-body"></div>
+    <div class="flex items-center justify-between px-5 py-3 border-t border-velora bg-white">
+      <div class="tiny uppercase text-[var(--velora-grey)]">Synthetic demo document · Watermarked · Not a real insurance product</div>
+      <button onclick="closeDoc()" class="btn-outline">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HITL decision modal -->
+<div id="hitl-modal" class="fixed inset-0 z-50 hidden items-center justify-center modal-backdrop">
+  <div class="bg-white rounded-xl w-[620px] shadow-2xl">
+    <div class="px-5 py-3 border-b border-velora flex items-center justify-between">
+      <div class="font-semibold text-navy">Human-in-the-Loop Decision</div>
+      <button onclick="closeHITL()" class="btn-ghost text-xl">×</button>
+    </div>
+    <div class="p-5 space-y-4">
+      <div class="p-3 rounded-md bg-[#FDF6EC] border border-[var(--velora-copper)]/30 text-sm">
+        <div class="font-semibold mb-1">Four-eyes principle active</div>
+        <div class="text-[var(--velora-grey)]">This decision exceeds auto-approval thresholds under Velora's AI Management System (ISO 42001 Annex A 6.2.6). Your decision will be logged, reason codes required, auditable for 10 years (Swiss VVG Art. 46).</div>
+      </div>
+      <div>
+        <div class="text-sm font-medium mb-1">Decision</div>
+        <div class="flex gap-2">
+          <label class="flex-1 border border-velora rounded p-2 flex items-center gap-2 cursor-pointer hover:border-[var(--velora-green)]"><input type="radio" name="dec" checked /><span>Approve (align AI reco)</span></label>
+          <label class="flex-1 border border-velora rounded p-2 flex items-center gap-2 cursor-pointer hover:border-[var(--velora-amber)]"><input type="radio" name="dec" /><span>Modify & Approve</span></label>
+          <label class="flex-1 border border-velora rounded p-2 flex items-center gap-2 cursor-pointer hover:border-[var(--velora-red)]"><input type="radio" name="dec" /><span>Decline</span></label>
+        </div>
+      </div>
+      <div>
+        <div class="text-sm font-medium mb-1">Reason code (mandatory)</div>
+        <select class="w-full border border-velora rounded p-2 text-sm">
+          <option>R-CVG-01 · Coverage confirmed after policy art. 4.3 review</option>
+          <option>R-CVG-02 · Pre-existing waiting period elapsed</option>
+          <option>R-CVG-03 · Medical necessity corroborated</option>
+          <option>R-OVR-01 · Override AI recommendation — manual judgement</option>
+        </select>
+      </div>
+      <div>
+        <div class="text-sm font-medium mb-1">Justification note (min 20 chars)</div>
+        <textarea class="w-full border border-velora rounded p-2 text-sm" rows="3">Policy P-4471 art. 4.3: meniscal repair following acute trauma is covered; pre-existing exclusion (art. 5.2) does not apply as incident date (2026-03-18) is outside the 12-month waiting window (policy effective 2024-09-01). Medical necessity confirmed via referral.</textarea>
+      </div>
+      <div class="flex items-center justify-between pt-2">
+        <div class="tiny uppercase text-[var(--velora-grey)]">Logged to immutable audit trail · WORM storage</div>
+        <div class="flex gap-2">
+          <button onclick="closeHITL()" class="btn-outline">Cancel</button>
+          <button onclick="submitHITL()" class="btn-copper">Submit Decision</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ STATE ============
+const state = {
+  view: 'home',
+  lang: 'EN',
+  operatorSelected: 'VEL-2026-081247',
+  claimantStep: 0,
+  claimantSubmitted: false,
+  hitlResolved: false
+};
+
+// ============ DATA ============
+const claims = [
+  {
+    id: 'VEL-2026-081247',
+    type: 'hero',
+    claimant: 'Elena Vogt',
+    dob: '1988-02-11',
+    policy: 'P-4471-VEL',
+    lob: 'Private Health — Inpatient',
+    amountRequested: 4320,
+    amountApproved: null,
+    currency: 'CHF',
+    incidentDate: '2026-03-18',
+    submitted: '2026-04-09 10:22',
+    status: 'HITL Review',
+    statusColor: 'amber',
+    fraudScore: 0.18,
+    fraudBand: 'Low',
+    aiConfidence: 0.73,
+    priority: 'Standard',
+    operator: 'You',
+    summary: 'Arthroscopic meniscus repair following ski injury. Coverage confirmed under art. 4.3. Borderline pre-existing condition signal auto-cleared: incident > 12-month waiting window.'
+  },
+  {
+    id: 'VEL-2026-081249',
+    type: 'stp',
+    claimant: 'Markus Brenner',
+    dob: '1979-06-04',
+    policy: 'P-2230-VEL',
+    lob: 'Private Health — Outpatient',
+    amountRequested: 187,
+    amountApproved: 187,
+    currency: 'CHF',
+    incidentDate: '2026-04-02',
+    submitted: '2026-04-09 11:04',
+    status: 'Settled (STP)',
+    statusColor: 'green',
+    fraudScore: 0.04,
+    fraudBand: 'Low',
+    aiConfidence: 0.97,
+    priority: 'Auto',
+    operator: 'Auto',
+    summary: 'Routine GP consultation + basic lab panel. Fully within plan benefits. Straight-through processed in 14 seconds.'
+  },
+  {
+    id: 'VEL-2026-081251',
+    type: 'fraud',
+    claimant: 'R. Delacroix',
+    dob: '1965-11-22',
+    policy: 'P-8812-VEL',
+    lob: 'Private Health — Inpatient',
+    amountRequested: 6890,
+    amountApproved: null,
+    currency: 'CHF',
+    incidentDate: '2026-03-26',
+    submitted: '2026-04-08 16:47',
+    status: 'SIU Review',
+    statusColor: 'red',
+    fraudScore: 0.84,
+    fraudBand: 'High',
+    aiConfidence: 0.88,
+    priority: 'Urgent',
+    operator: 'SIU',
+    summary: 'Invoice appears to duplicate claim VEL-2026-079914 (3 weeks earlier, same provider, overlapping line items). Provider on watch-list. Escalated to Special Investigations Unit.'
+  },
+  {
+    id: 'VEL-2026-081253',
+    type: 'edge',
+    claimant: 'Sofia Rinaldi',
+    dob: '1992-09-17',
+    policy: 'P-3340-VEL',
+    lob: 'Private Health — Outpatient',
+    amountRequested: 612,
+    amountApproved: null,
+    currency: 'CHF',
+    incidentDate: '2026-04-01',
+    submitted: '2026-04-09 09:18',
+    status: 'RFI Sent',
+    statusColor: 'grey',
+    fraudScore: 0.11,
+    fraudBand: 'Low',
+    aiConfidence: 0.41,
+    priority: 'Standard',
+    operator: 'Auto',
+    summary: 'Medical report uploaded as a scanned image with poor contrast — OCR confidence 0.41. Automatic Request-for-Information issued to claimant: please resubmit a higher-resolution copy.'
+  },
+  {
+    id: 'VEL-2026-081244',
+    type: 'other',
+    claimant: 'T. Weber',
+    dob: '1971-01-05',
+    policy: 'P-1109-VEL',
+    lob: 'Private Health — Outpatient',
+    amountRequested: 430,
+    amountApproved: 430,
+    currency: 'CHF',
+    incidentDate: '2026-03-30',
+    submitted: '2026-04-08 14:02',
+    status: 'Settled (STP)',
+    statusColor: 'green',
+    fraudScore: 0.06,
+    fraudBand: 'Low',
+    aiConfidence: 0.95,
+    priority: 'Auto',
+    operator: 'Auto',
+    summary: 'Physiotherapy sessions (6x) as prescribed. Within plan. Straight-through.'
+  }
+];
+
+// AI pipeline for hero claim — each step with a "Claude-style" digest
+const heroPipeline = [
+  { n:1, t:'Intake received & identity verified', status:'done', time:'10:22:01', conf:0.99, digest:{
+      summary:'Claim ingested via Claimant Portal. Identity verified against Velora policy master (KYC reaffirmation).',
+      actions:['Validated claimant against policy P-4471-VEL holder record (name + DOB match)','Cross-checked device fingerprint against known-account history','Ran sanctions screening (EU consolidated list, OFAC, SECO)','Applied consent receipt (GDPR Art. 7, revFADP Art. 6) and linked to claim audit trail'],
+      evidence:['Consent receipt #CR-8810','Sanctions-screen result: clear','KYC reaffirm: success'],
+      controls:['ISO 42001 A.8.2 (Data lineage)','SOC 2 CC6.1 (Logical access)','GDPR Art. 13 (Transparency)']
+  }},
+  { n:2, t:'Document classification & OCR', status:'done', time:'10:22:07', conf:0.94, digest:{
+      summary:'7 uploaded files classified and parsed. All documents associated to claim with structured extraction.',
+      actions:['Classified: Medical Invoice, Referral Letter, Prescription, Discharge Summary, Claimant ID, Bank Details Form, Policy Schedule','OCR ran on 7/7. Avg confidence 0.94. Lowest field (provider VAT) 0.86 — auto-accepted > 0.80 threshold','Extracted 84 structured fields; 3 low-confidence fields flagged for reviewer sanity check'],
+      evidence:['document_manifest.json','ocr_confidence_report.json'],
+      controls:['ISO 42001 A.5.4 (Data quality)','SOC 2 CC7.2 (System monitoring)','EU AI Act Art. 10 (Data & data governance)']
+  }},
+  { n:3, t:'Policy retrieval & coverage validation', status:'done', time:'10:22:10', conf:0.98, digest:{
+      summary:'Policy P-4471-VEL retrieved. Coverage for inpatient arthroscopic surgery confirmed under art. 4.3.',
+      actions:['Retrieved active policy schedule + IPID','Mapped claim procedure (CHOP 81.47 / ICD-10 S83.5) to benefit category Inpatient–Surgical','Deductible CHF 500 / copay 10% up to CHF 700/yr · checked against YTD usage','Coverage verdict: COVERED · Ceiling: CHF 10,000/event · Ambulatory trauma inclusion per art. 4.3'],
+      evidence:['policy_P-4471-VEL.pdf','benefit_match.json'],
+      controls:['ISO 42001 A.6.2.4 (Model decision traceability)','EU AI Act Art. 13 (Transparency)','IDD Art. 20 (Demands & needs)']
+  }},
+  { n:4, t:'Medical coding validation', status:'done', time:'10:22:13', conf:0.92, digest:{
+      summary:'ICD-10-GM S83.5 (tear of anterior cruciate ligament / meniscus) + CHOP 81.47 (meniscus repair) validated as a plausible, internally consistent pairing.',
+      actions:['Verified ICD-10 ↔ procedure consistency using clinical knowledge base','Checked age/gender plausibility: female 37, recreational ski injury — aligned with code distribution','Cross-referenced provider speciality (orthopaedic) ↔ procedure'],
+      evidence:['coding_consistency_check.json'],
+      controls:['ISO 42001 A.6.2.7 (AI performance monitoring)','EU AI Act Art. 15 (Accuracy & robustness)']
+  }},
+  { n:5, t:'Pre-existing condition check', status:'warn', time:'10:22:15', conf:0.72, digest:{
+      summary:'Borderline pre-existing condition signal: prior meniscal imaging 2023-11. Auto-cleared on policy effective-date rule.',
+      actions:['Found historical encounter note: MRI right knee 2023-11-14 (prior insurer network)','Checked policy art. 5.2 waiting-period rule (12 months from policy effective date 2024-09-01)','Incident date 2026-03-18 — outside waiting window → exclusion does not apply','Raised an advisory flag for operator transparency (not a block)'],
+      evidence:['prior_encounters_trace.json','waiting_period_evaluation.json'],
+      controls:['ISO 42001 A.6.2.6 (Human oversight checkpoint)','EU AI Act Art. 14 (Human oversight)','GDPR Art. 22 (No solely automated decisions on material claims)']
+  }},
+  { n:6, t:'Fraud & anomaly detection', status:'done', time:'10:22:18', conf:0.96, digest:{
+      summary:'Fraud risk score 0.18 (Low). No anomalies on provider, claimant, network, or document features.',
+      actions:['Provider Dr. Hofmann (MedArt Zürich): reputation score 0.92, no watch-list flags','No duplicate-submission match within 18 months','Invoice structure conforms to provider historical patterns (font, layout, VAT) · GAN-forgery detector: clean','Network signal: no known-fraud ring proximity','Score decomposition: provider 0.05 · claimant 0.02 · document 0.07 · network 0.04'],
+      evidence:['fraud_score_breakdown.json','anomaly_features.json'],
+      controls:['ISO 42001 A.6.2.5 (Bias & fairness testing)','EU AI Act Art. 9 (Risk management)','Solvency II Art. 44 (Risk management system)']
+  }},
+  { n:7, t:'Benefit calculation & reserve setting', status:'done', time:'10:22:20', conf:0.99, digest:{
+      summary:'Gross CHF 4,320 · Deductible CHF 500 (YTD used: CHF 0) · Copay 10% on remaining CHF 3,820 = CHF 382 (capped at CHF 700/yr). Net payable CHF 3,438. Reserve set.',
+      actions:['Applied benefit schedule per P-4471-VEL','Verified YTD deductible / out-of-pocket against ledger','Case reserve posted: CHF 3,438 (IBNR adjustment nil)','Taxonomy booked to line 71.1.2 (Private health – inpatient surgical)'],
+      evidence:['benefit_calc_worksheet.json','gl_posting_preview.json'],
+      controls:['ISO 42001 A.7.3 (Operational controls)','SOC 2 PI1.2 (Processing integrity)','Solvency II Art. 77 (Technical provisions)']
+  }},
+  { n:8, t:'HITL decision required', status:'active', time:'—', conf:null, digest:{
+      summary:'Claim exceeds straight-through threshold (CHF 3,000) AND contains a borderline pre-existing advisory. Four-eyes human review assigned to Claims Operator.',
+      actions:['Task #T-44812 assigned to queue “Inpatient > CHF 3k”','AI recommendation: APPROVE CHF 3,438','Reviewer must confirm / modify / decline and log reason code','Decision logged to WORM audit trail (10-year retention, Swiss VVG Art. 46)'],
+      evidence:['task_T-44812','ai_recommendation.json'],
+      controls:['ISO 42001 A.6.2.6 (Human oversight)','EU AI Act Art. 14 (Human oversight obligation)','GDPR Art. 22','SOC 2 CC1.4 (Accountability)']
+  }},
+  { n:9, t:'Payout authorization', status:'pending', time:'—', conf:null, digest:{
+      summary:'Upon operator approval: SEPA Instant Credit Transfer initiated to claimant IBAN. Four-eyes payout rule applies above CHF 5,000; this payment is single-sign but logged.',
+      actions:['Generate payment instruction (ISO 20022 pain.001)','Sign with Velora treasury key','Dispatch via payment gateway (EU rails) · expected value date T+0','Reconciliation expected in GL within 30 min'],
+      evidence:['payment_instruction_preview.xml'],
+      controls:['SOC 2 CC6.6 (Secure transmission)','DORA Art. 6 (ICT risk)','ISO 42001 A.8.4 (Third-party controls)']
+  }},
+  { n:10, t:'Communication & closure', status:'pending', time:'—', conf:null, digest:{
+      summary:'Customer receives multi-channel notification in preferred language (DE). Case file archived. KPIs updated.',
+      actions:['Send templated communication (DE) via email + Velora app','Issue explanation-of-benefits (EoB) PDF with AI decision rationale (EU AI Act Art. 13 transparency obligation)','Close case · archive to encrypted cold storage · retention 10 years','Feed outcome back to model monitoring (ISO 42001 A.6.2.7 continuous monitoring)'],
+      evidence:['comms_template_DE.eml','eob_preview.pdf'],
+      controls:['GDPR Art. 13','EU AI Act Art. 13','ISO 42001 A.9.1 (Performance evaluation)']
+  }}
+];
+
+// ============ RENDERING ============
+const app = () => document.getElementById('app');
+function setView(v) {
+  state.view = v;
+  if (v === 'operator') state.operatorSelected = state.operatorSelected || 'VEL-2026-081247';
+  render();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function setLang(l) {
+  state.lang = l;
+  ['EN','DE','FR','IT'].forEach(x => {
+    const el = document.getElementById('lang-'+x);
+    if (el) { el.classList.toggle('opacity-60', x !== l); el.classList.toggle('bg-white/10', x === l); }
+  });
+  render();
+}
+
+// ===== HOME / LANDING =====
+function viewHome() {
+  return `
+  <section class="grid grid-cols-12 gap-8 items-stretch">
+    <div class="col-span-12 lg:col-span-7 gradient-navy text-ivory rounded-2xl p-10 relative overflow-hidden">
+      <div class="tiny uppercase tracking-[0.25em] opacity-70 mb-4">Velora · Intelligent Claims Platform</div>
+      <h1 class="font-display text-5xl leading-tight mb-4">The claim, handled.<br/><span style="color:#B8865A;">Before your coffee is cold.</span></h1>
+      <p class="text-white/80 max-w-xl mb-8 leading-relaxed">A Swiss-precision, AI-native claims engine for private health insurance. Built for ISO 42001, SOC 2 Type II, and the EU AI Act — with humans in the loop where it matters.</p>
+      <div class="flex gap-3 flex-wrap">
+        <button onclick="setView('claimant')" class="btn-copper">Submit a claim →</button>
+        <button onclick="setView('operator')" class="btn-outline" style="background:transparent;color:#F7F4EE;border-color:#F7F4EE;">Enter operator console</button>
+        <button onclick="setView('clevel')" class="btn-ghost" style="color:#F7F4EE;">Executive dashboard</button>
+      </div>
+      <div class="mt-10 grid grid-cols-3 gap-6 text-sm">
+        <div><div class="font-display text-3xl">14 s</div><div class="opacity-70">median STP cycle time</div></div>
+        <div><div class="font-display text-3xl">62%</div><div class="opacity-70">straight-through rate</div></div>
+        <div><div class="font-display text-3xl">1 : 8</div><div class="opacity-70">fraud recovery ratio</div></div>
+      </div>
+    </div>
+    <div class="col-span-12 lg:col-span-5 grid gap-4">
+      <div class="bg-white rounded-2xl p-6 shadow-card border border-velora">
+        <div class="tiny uppercase tracking-widest text-[var(--velora-grey)] mb-2">How it works</div>
+        <div class="font-display text-xl mb-3">From customer submission to payout — end-to-end, transparent.</div>
+        <ol class="space-y-2 text-sm list-decimal list-inside text-[var(--velora-grey)]">
+          <li>Customer submits through guided portal with real-time validation.</li>
+          <li>AI triages, reads documents, retrieves policy, scores fraud, calculates benefit.</li>
+          <li>Complex or sensitive claims are routed to a human operator with a full AI rationale.</li>
+          <li>Operator approves or modifies. Payment executes. Customer is informed in their language.</li>
+        </ol>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-card border border-velora">
+        <div class="tiny uppercase tracking-widest text-[var(--velora-grey)] mb-2">Compliance by design</div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="chip">ISO/IEC 42001:2023</span>
+          <span class="chip">SOC 2 Type II</span>
+          <span class="chip">EU AI Act (high-risk)</span>
+          <span class="chip">GDPR · revFADP</span>
+          <span class="chip">DORA</span>
+          <span class="chip">Solvency II</span>
+          <span class="chip">IDD</span>
+          <span class="chip">FINMA Circ. 2023/1</span>
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl p-6 shadow-card border border-velora">
+        <div class="tiny uppercase tracking-widest text-[var(--velora-grey)] mb-2">Demo scenarios in this environment</div>
+        <div class="space-y-2 text-sm">
+          <div class="flex items-center gap-2"><span class="dot" style="background:#C08A2E;"></span><b>Hero — Complex HITL</b> · Inpatient meniscus repair with pre-existing ambiguity</div>
+          <div class="flex items-center gap-2"><span class="dot" style="background:#2F7D5B;"></span><b>STP</b> · Outpatient reimbursement auto-settled in 14s</div>
+          <div class="flex items-center gap-2"><span class="dot" style="background:#B23A3A;"></span><b>Fraud</b> · Duplicate invoice detected by anomaly model</div>
+          <div class="flex items-center gap-2"><span class="dot" style="background:#5A6073;"></span><b>Edge</b> · Low-confidence OCR triggers RFI to claimant</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-10 grid grid-cols-3 gap-6">
+    ${threePillar('For Customers','Calm, clear, fast','Multi-channel FNOL · Guided submission · Transparent status · Payout in hours, not weeks. Language-native communication (DE · FR · IT · EN).')}
+    ${threePillar('For Operators','Intelligence, not replacement','AI does the reading, retrieval, and maths. You make the call. Every decision is logged, reversible, and explained.')}
+    ${threePillar('For the Enterprise','Defensible automation','Human oversight, full audit trail, model monitoring, bias testing. Built for regulators, not against them.')}
+  </section>
+  `;
+}
+function threePillar(title, sub, body){
+  return `
+  <div class="bg-white rounded-2xl p-6 shadow-card border border-velora">
+    <div class="tiny uppercase tracking-widest text-copper mb-2">${title}</div>
+    <div class="font-display text-xl mb-2">${sub}</div>
+    <p class="text-sm text-[var(--velora-grey)] leading-relaxed">${body}</p>
+  </div>`;
+}
+
+// ===== CLAIMANT PORTAL =====
+const claimantSteps = [
+  'Welcome',
+  'Identify',
+  'Incident',
+  'Documents',
+  'Consent',
+  'Review & submit',
+  'Confirmation'
+];
+
+function viewClaimant() {
+  const s = state.claimantStep;
+  return `
+  <div class="grid grid-cols-12 gap-8">
+    <aside class="col-span-12 md:col-span-4">
+      <div class="bg-white rounded-2xl p-6 border border-velora shadow-card sticky top-4">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Claim submission</div>
+        <div class="font-display text-2xl mb-4">Velora Portal</div>
+        <ol class="space-y-2">
+          ${claimantSteps.map((t,i)=>`
+            <li class="flex items-center gap-3 text-sm ${i===s?'text-navy font-semibold':i<s?'text-[var(--velora-green)]':'text-[var(--velora-grey)]'}">
+              <span class="w-6 h-6 rounded-full flex items-center justify-center text-xs ${i===s?'bg-[#B8865A] text-white':i<s?'bg-[#2F7D5B] text-white':'bg-[#E5E1D8] text-[var(--velora-grey)]'}">${i<s?'✓':i+1}</span>
+              <span>${t}</span>
+            </li>`).join('')}
+        </ol>
+        <div class="mt-6 p-3 rounded bg-[#FDF6EC] text-xs border border-[var(--velora-copper)]/30">
+          <b class="text-copper">Secure.</b> Submission encrypted (TLS 1.3). Data processed in EU/CH region only. You control your data (GDPR Art. 15–22 · revFADP Art. 25).
+        </div>
+      </div>
+    </aside>
+    <main class="col-span-12 md:col-span-8">
+      <div class="bg-white rounded-2xl p-8 border border-velora shadow-card min-h-[560px]">
+        ${claimantBody(s)}
+        ${s<6 ? `
+          <div class="flex justify-between mt-8 pt-6 border-t border-velora">
+            <button ${s===0?'disabled style="opacity:.3;"':''} onclick="prevStep()" class="btn-outline">← Back</button>
+            <button onclick="${s===5?'submitClaim()':'nextStep()'}" class="${s===5?'btn-copper':'btn-primary'}">${s===5?'Submit claim':'Continue →'}</button>
+          </div>` : ''}
+      </div>
+    </main>
+  </div>`;
+}
+function nextStep(){ state.claimantStep = Math.min(6, state.claimantStep+1); render(); }
+function prevStep(){ state.claimantStep = Math.max(0, state.claimantStep-1); render(); }
+function submitClaim(){ state.claimantStep = 6; state.claimantSubmitted = true; render(); }
+
+function claimantBody(i) {
+  if (i===0) return `
+    <div>
+      <div class="tiny uppercase tracking-widest text-copper mb-2">Welcome</div>
+      <div class="font-display text-3xl mb-3">Let's take care of this for you.</div>
+      <p class="text-[var(--velora-grey)] leading-relaxed mb-6">Submitting a claim should feel like three minutes, not three weeks. We'll ask for a few details, a few documents, and handle the rest. Most simple claims are paid out within hours.</p>
+      <div class="grid grid-cols-3 gap-4 mb-8">
+        <div class="p-4 rounded-lg border border-velora text-center"><div class="font-display text-2xl">3 min</div><div class="text-xs text-[var(--velora-grey)]">typical submission</div></div>
+        <div class="p-4 rounded-lg border border-velora text-center"><div class="font-display text-2xl">T+0</div><div class="text-xs text-[var(--velora-grey)]">payout for clean claims</div></div>
+        <div class="p-4 rounded-lg border border-velora text-center"><div class="font-display text-2xl">4 langs</div><div class="text-xs text-[var(--velora-grey)]">EN · DE · FR · IT</div></div>
+      </div>
+      <div class="text-sm text-[var(--velora-grey)]">You'll need: your policy number, details of the incident, and supporting documents (invoices, referrals, medical report).</div>
+    </div>`;
+  if (i===1) return `
+    <div>
+      <div class="tiny uppercase tracking-widest text-copper mb-2">Step 1 · Identify</div>
+      <div class="font-display text-2xl mb-6">Who's claiming?</div>
+      <div class="grid grid-cols-2 gap-4">
+        ${input('First name','Elena')}
+        ${input('Last name','Vogt')}
+        ${input('Date of birth','1988-02-11','date')}
+        ${input('Policy number','P-4471-VEL')}
+        ${input('Email','elena.vogt@example.ch','email')}
+        ${input('Mobile','+41 79 555 02 14','tel')}
+        ${input('Preferred language','Deutsch')}
+        ${input('Preferred channel','Email + Velora app')}
+      </div>
+      <div class="mt-5 p-3 rounded bg-[#F4F1EB] text-xs text-[var(--velora-grey)]">We will verify your identity against your policy record. Velora performs KYC reaffirmation and sanctions screening as required by Swiss AMLA / EU AMLD.</div>
+    </div>`;
+  if (i===2) return `
+    <div>
+      <div class="tiny uppercase tracking-widest text-copper mb-2">Step 2 · Incident</div>
+      <div class="font-display text-2xl mb-6">Tell us what happened.</div>
+      <div class="grid grid-cols-2 gap-4">
+        ${select('Claim type',['Inpatient — surgical','Outpatient — consultation','Outpatient — therapy','Pharmacy','Medical aids'])}
+        ${input('Incident date','2026-03-18','date')}
+        ${input('Country of incident','Switzerland')}
+        ${input('Treating provider','MedArt Zürich — Dr. L. Hofmann')}
+      </div>
+      <div class="mt-4">
+        <div class="text-xs uppercase tracking-widest text-[var(--velora-grey)] mb-1">Describe what happened (optional)</div>
+        <textarea class="w-full border border-velora rounded-md p-3 text-sm" rows="4">Fell while skiing in Davos, landed on right knee. MRI confirmed meniscus tear. Arthroscopic repair performed on 2026-03-18. Hospitalised overnight.</textarea>
+      </div>
+      <div class="mt-4">
+        ${input('Amount claimed (CHF)','4320','number')}
+      </div>
+    </div>`;
+  if (i===3) return `
+    <div>
+      <div class="tiny uppercase tracking-widest text-copper mb-2">Step 3 · Documents</div>
+      <div class="font-display text-2xl mb-4">Upload your supporting files.</div>
+      <p class="text-sm text-[var(--velora-grey)] mb-4">Drag files or click to select. We'll read them automatically. Accepted: PDF, JPG, PNG, HEIC. Max 25 MB per file.</p>
+      <div class="border-2 border-dashed border-[var(--velora-copper)]/40 rounded-xl p-8 text-center bg-[#FDF9F2] mb-5">
+        <div class="font-display text-xl text-copper mb-1">Drop files here</div>
+        <div class="text-xs text-[var(--velora-grey)]">or click to browse</div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        ${docRow('Medical Invoice','MedArt_Invoice_2026-03-18.pdf','312 KB','invoice')}
+        ${docRow('Referral Letter','Referral_DrMeier_2026-03-12.pdf','128 KB','referral')}
+        ${docRow('Prescription','Prescription_2026-03-19.pdf','94 KB','prescription')}
+        ${docRow('Medical Report','Discharge_Summary_2026-03-19.pdf','244 KB','report')}
+        ${docRow('Claimant ID','ID_ElenaVogt.pdf','210 KB','id')}
+        ${docRow('Bank details form','IBAN_SEPA_Form.pdf','68 KB','bank')}
+      </div>
+    </div>`;
+  if (i===4) return `
+    <div>
+      <div class="tiny uppercase tracking-widest text-copper mb-2">Step 4 · Consent</div>
+      <div class="font-display text-2xl mb-4">Your data, your rules.</div>
+      <div class="space-y-3 text-sm">
+        <label class="flex items-start gap-3 p-3 rounded border border-velora"><input type="checkbox" checked class="mt-1" /><div><b>Lawful basis for processing health data (GDPR Art. 9(2)(h) + explicit consent).</b> I allow Velora to process my health data for the purpose of adjudicating this claim.</div></label>
+        <label class="flex items-start gap-3 p-3 rounded border border-velora"><input type="checkbox" checked class="mt-1" /><div><b>Use of AI in my claim.</b> I understand Velora uses AI to assist with processing. A human reviews all material decisions. I can request a full human review at any time (EU AI Act Art. 14 · GDPR Art. 22).</div></label>
+        <label class="flex items-start gap-3 p-3 rounded border border-velora"><input type="checkbox" checked class="mt-1" /><div><b>Data retention.</b> I acknowledge my claim file is retained for 10 years per Swiss VVG Art. 46.</div></label>
+        <label class="flex items-start gap-3 p-3 rounded border border-velora"><input type="checkbox" class="mt-1" /><div><b>Optional:</b> Share anonymised outcome data for Velora's model-quality monitoring program (opt-in, withdrawable any time).</div></label>
+      </div>
+      <div class="mt-4 text-xs text-[var(--velora-grey)]">Your rights: access · rectification · erasure · restriction · portability · objection · withdrawal of consent · complaint to the EDÖB (CH) / national DPA (EU).</div>
+    </div>`;
+  if (i===5) return `
+    <div>
+      <div class="tiny uppercase tracking-widest text-copper mb-2">Step 5 · Review</div>
+      <div class="font-display text-2xl mb-4">Ready to submit.</div>
+      <div class="space-y-2 text-sm bg-[#FDF9F2] p-4 rounded-lg border border-[var(--velora-copper)]/30">
+        <div><b>Claimant:</b> Elena Vogt · 1988-02-11 · P-4471-VEL</div>
+        <div><b>Incident:</b> 2026-03-18 · Switzerland · MedArt Zürich (Dr. L. Hofmann)</div>
+        <div><b>Category:</b> Inpatient — surgical (meniscus repair, CHOP 81.47)</div>
+        <div><b>Amount claimed:</b> CHF 4,320</div>
+        <div><b>Documents:</b> 6 files</div>
+        <div><b>Language:</b> Deutsch (DE)</div>
+        <div><b>Consents:</b> 3 of 4 (1 optional declined)</div>
+      </div>
+      <div class="mt-4 text-xs text-[var(--velora-grey)]">On submission, you'll receive a claim reference and live status updates. AI processing begins immediately; a human operator will review complex cases.</div>
+    </div>`;
+  if (i===6) return `
+    <div class="text-center py-6">
+      <div class="w-16 h-16 rounded-full mx-auto flex items-center justify-center mb-4" style="background:#2F7D5B;color:white;font-size:2rem;">✓</div>
+      <div class="font-display text-3xl mb-2">Claim submitted.</div>
+      <div class="text-[var(--velora-grey)] mb-6">Reference: <b class="text-navy">VEL-2026-081247</b></div>
+      <div class="max-w-md mx-auto bg-[#FDF9F2] p-4 rounded-lg border border-[var(--velora-copper)]/30 text-sm text-left">
+        <div class="mb-2"><b>Next:</b> AI is processing your claim right now. You'll receive a status update within minutes. Most claims close in under 24 hours.</div>
+        <div class="text-xs text-[var(--velora-grey)]">You can track live progress in the Velora app or at my.velora.ch (demo only)</div>
+      </div>
+      <div class="mt-6 flex gap-3 justify-center">
+        <button onclick="setView('operator')" class="btn-copper">See what the operator sees →</button>
+        <button onclick="state.claimantStep=0;state.claimantSubmitted=false;render();" class="btn-outline">Submit another</button>
+      </div>
+    </div>`;
+}
+function input(label, val, type='text'){
+  return `<div><div class="text-xs uppercase tracking-widest text-[var(--velora-grey)] mb-1">${label}</div><input type="${type}" value="${val}" class="w-full border border-velora rounded-md p-2 text-sm"/></div>`;
+}
+function select(label, opts){
+  return `<div><div class="text-xs uppercase tracking-widest text-[var(--velora-grey)] mb-1">${label}</div><select class="w-full border border-velora rounded-md p-2 text-sm">${opts.map(o=>`<option>${o}</option>`).join('')}</select></div>`;
+}
+function docRow(label, fname, size, kind){
+  return `<div class="doc-thumb" onclick="openDoc('${kind}')"><div class="w-8 h-8 bg-[#0B1E3F] text-white rounded flex items-center justify-center tiny font-bold">PDF</div><div class="flex-1 min-w-0"><div class="font-medium truncate">${label}</div><div class="tiny text-[var(--velora-grey)] truncate">${fname} · ${size}</div></div><span class="tiny text-[var(--velora-green)]">✓ uploaded</span></div>`;
+}
+
+// ===== OPERATOR VIEW =====
+function viewOperator() {
+  const active = claims.find(c=>c.id===state.operatorSelected) || claims[0];
+  return `
+  <div class="grid grid-cols-12 gap-6">
+    <aside class="col-span-12 lg:col-span-3">
+      ${operatorQueue()}
+    </aside>
+    <main class="col-span-12 lg:col-span-9">
+      ${operatorDetail(active)}
+    </main>
+  </div>`;
+}
+function operatorQueue() {
+  return `
+  <div class="bg-white rounded-2xl border border-velora shadow-card overflow-hidden">
+    <div class="p-4 border-b border-velora">
+      <div class="tiny uppercase tracking-widest text-copper mb-1">Operator · Claims Queue</div>
+      <div class="font-display text-xl">My HITL Tasks · 4</div>
+      <div class="flex items-center gap-2 mt-3">
+        <input placeholder="Search claim, claimant, policy…" class="flex-1 border border-velora rounded-md p-1.5 text-xs"/>
+        <select class="border border-velora rounded-md p-1.5 text-xs"><option>All</option><option>HITL</option><option>SIU</option><option>RFI</option></select>
+      </div>
+    </div>
+    <ul class="divide-y divide-[var(--velora-border)] max-h-[70vh] overflow-auto scrollbar-thin">
+      ${claims.map(c => `
+        <li onclick="selectClaim('${c.id}')" class="p-3 cursor-pointer hover:bg-[#FDF9F2] ${state.operatorSelected===c.id?'bg-[#FDF6EC]':''}">
+          <div class="flex items-center justify-between">
+            <div class="font-medium text-sm">${c.id}</div>
+            <span class="chip" style="background:${badgeBg(c.statusColor)};color:${badgeFg(c.statusColor)};border-color:${badgeBorder(c.statusColor)};">${c.status}</span>
+          </div>
+          <div class="text-xs text-[var(--velora-grey)] mt-1">${c.claimant} · ${c.lob}</div>
+          <div class="flex items-center justify-between mt-1 text-xs">
+            <span class="text-[var(--velora-grey)]">${c.currency} ${c.amountRequested.toLocaleString()}</span>
+            <span class="${c.fraudBand==='High'?'risk-high':c.fraudBand==='Medium'?'risk-med':'risk-low'} font-medium">Fraud ${c.fraudBand} · ${c.fraudScore.toFixed(2)}</span>
+          </div>
+        </li>`).join('')}
+    </ul>
+  </div>`;
+}
+function badgeBg(c){ return {green:'#E8F3EC',amber:'#FBF1DA',red:'#F8E3E3',grey:'#EDEAE2'}[c]||'#fff'; }
+function badgeFg(c){ return {green:'#2F7D5B',amber:'#8F6218',red:'#A22E2E',grey:'#5A6073'}[c]||'#0B1E3F'; }
+function badgeBorder(c){ return {green:'#B9DBC6',amber:'#E7D1A1',red:'#E3B2B2',grey:'#D5CFC0'}[c]||'#E5E1D8'; }
+function selectClaim(id){ state.operatorSelected = id; render(); }
+
+function operatorDetail(c) {
+  // For the hero claim, render full pipeline; for others, a simpler summary.
+  if (c.type==='hero') return heroDetail(c);
+  if (c.type==='fraud') return fraudDetail(c);
+  if (c.type==='edge') return edgeDetail(c);
+  return simpleDetail(c);
+}
+
+function heroDetail(c) {
+  return `
+  <div class="space-y-6">
+    <!-- claim header -->
+    <div class="bg-white rounded-2xl border border-velora shadow-card p-6">
+      <div class="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <div class="tiny uppercase tracking-widest text-copper mb-1">Claim · HITL task</div>
+          <div class="font-display text-3xl leading-tight">${c.claimant}</div>
+          <div class="text-sm text-[var(--velora-grey)] mt-1">${c.id} · ${c.lob} · Submitted ${c.submitted}</div>
+        </div>
+        <div class="flex flex-col items-end gap-2">
+          <span class="chip" style="background:#FBF1DA;color:#8F6218;border-color:#E7D1A1;">● HITL Review</span>
+          <div class="text-sm text-[var(--velora-grey)]">AI confidence <b class="text-navy">${Math.round(c.aiConfidence*100)}%</b> · Fraud <b class="risk-low">${c.fraudScore.toFixed(2)} (Low)</b></div>
+        </div>
+      </div>
+      <div class="mt-4 p-3 rounded-md bg-[#FDF6EC] border border-[var(--velora-copper)]/30 text-sm">
+        <b>AI recommendation:</b> Approve CHF 3,438 net (gross CHF 4,320 − deductible CHF 500 − copay CHF 382). Advisory flag: borderline pre-existing condition auto-cleared on waiting-period rule. Four-eyes review required per ISO 42001 A.6.2.6.
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Pipeline -->
+      <div class="col-span-12 xl:col-span-7 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <div class="tiny uppercase tracking-widest text-copper">AI Processing Pipeline</div>
+            <div class="font-display text-xl">End-to-end trace · click a step for details</div>
+          </div>
+          <div class="flex gap-2">
+            <span class="chip"><span class="dot" style="background:#2F7D5B;"></span>Done</span>
+            <span class="chip"><span class="dot pulse-dot" style="background:#B8865A;"></span>Active</span>
+            <span class="chip"><span class="dot" style="background:#C08A2E;"></span>Advisory</span>
+            <span class="chip"><span class="dot" style="background:#C4BFB3;"></span>Pending</span>
+          </div>
+        </div>
+        <ol class="space-y-1">
+          ${heroPipeline.map((s,i) => pipelineStep(s,i)).join('')}
+        </ol>
+      </div>
+
+      <!-- Right column: HITL + fraud + policy -->
+      <div class="col-span-12 xl:col-span-5 space-y-6">
+        <!-- HITL task -->
+        <div class="rounded-2xl border-2 ${state.hitlResolved?'border-[var(--velora-green)]':'border-[var(--velora-copper)]'} bg-white shadow-card p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="tiny uppercase tracking-widest ${state.hitlResolved?'text-[var(--velora-green)]':'text-copper'}">${state.hitlResolved?'Decision logged':'Your task — awaiting your decision'}</div>
+            <span class="chip">T-44812</span>
+          </div>
+          <div class="font-display text-lg mb-3">${state.hitlResolved?'Approved CHF 3,438':'Coverage confirmation · inpatient surgical'}</div>
+          <div class="text-sm text-[var(--velora-grey)] leading-relaxed mb-4">${state.hitlResolved?'You approved the AI recommendation. Payment instruction has been queued. Audit trail entry AE-99812 created.':'AI has gathered everything. Your confirmation applies four-eyes governance under ISO 42001 A.6.2.6 and EU AI Act Art. 14.'}</div>
+          <div class="grid grid-cols-2 gap-2 text-xs mb-4">
+            <div class="p-2 bg-[#FAF7F1] rounded border border-velora"><div class="text-[var(--velora-grey)]">AI recommendation</div><div class="font-semibold">Approve · CHF 3,438</div></div>
+            <div class="p-2 bg-[#FAF7F1] rounded border border-velora"><div class="text-[var(--velora-grey)]">Confidence</div><div class="font-semibold">${Math.round(c.aiConfidence*100)}%</div></div>
+            <div class="p-2 bg-[#FAF7F1] rounded border border-velora"><div class="text-[var(--velora-grey)]">Fraud</div><div class="font-semibold risk-low">${c.fraudScore.toFixed(2)} · Low</div></div>
+            <div class="p-2 bg-[#FAF7F1] rounded border border-velora"><div class="text-[var(--velora-grey)]">SLA</div><div class="font-semibold">04:51 remaining</div></div>
+          </div>
+          <div class="flex gap-2">
+            ${state.hitlResolved
+              ? `<button class="btn-outline flex-1" disabled>Decision recorded ✓</button>`
+              : `<button onclick="openHITL()" class="btn-copper flex-1">Review & decide</button><button class="btn-outline">Request more info</button>`}
+          </div>
+        </div>
+
+        <!-- Fraud panel -->
+        <div class="bg-white rounded-2xl border border-velora shadow-card p-5">
+          <div class="flex items-center justify-between mb-2">
+            <div class="tiny uppercase tracking-widest text-copper">Fraud & anomaly signals</div>
+            <span class="chip risk-low" style="color:#2F7D5B;">LOW · 0.18</span>
+          </div>
+          <div class="space-y-2 text-xs">
+            ${fraudRow('Provider reputation','0.92','low')}
+            ${fraudRow('Duplicate submission match','None','low')}
+            ${fraudRow('Document forgery (GAN detector)','Clean','low')}
+            ${fraudRow('Network / ring proximity','None','low')}
+            ${fraudRow('Claimant history','Clean','low')}
+          </div>
+          <div class="mt-3 text-xs text-[var(--velora-grey)]">Model: Velora FraudGBM v4.7 · calibrated · bias-tested quarterly · last report 2026-Q1</div>
+        </div>
+
+        <!-- Evidence / documents -->
+        <div class="bg-white rounded-2xl border border-velora shadow-card p-5">
+          <div class="tiny uppercase tracking-widest text-copper mb-2">Evidence & documents (7)</div>
+          <div class="grid grid-cols-2 gap-2">
+            ${docRow('Policy schedule','policy_P-4471-VEL.pdf','324 KB','policy')}
+            ${docRow('Medical Invoice','MedArt_Invoice.pdf','312 KB','invoice')}
+            ${docRow('Referral Letter','Referral_DrMeier.pdf','128 KB','referral')}
+            ${docRow('Prescription','Prescription.pdf','94 KB','prescription')}
+            ${docRow('Medical Report','Discharge_Summary.pdf','244 KB','report')}
+            ${docRow('Claimant ID','ID_ElenaVogt.pdf','210 KB','id')}
+            ${docRow('IBAN form','IBAN_SEPA_Form.pdf','68 KB','bank')}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function pipelineStep(s, i) {
+  const cls = s.status==='done'?'step-done':s.status==='active'?'step-active':s.status==='warn'?'step-warn':s.status==='block'?'step-block':'step-pending';
+  const confBar = s.conf!==null ? `<div class="mt-1 flex items-center gap-2 tiny"><span class="text-[var(--velora-grey)]">Confidence</span><div class="w-24 h-1.5 bg-[#E5E1D8] rounded overflow-hidden"><div style="width:${s.conf*100}%;background:${s.conf>0.85?'#2F7D5B':s.conf>0.6?'#C08A2E':'#B23A3A'};" class="h-full"></div></div><span class="font-semibold">${Math.round(s.conf*100)}%</span></div>` : '';
+  return `
+    <li class="flex gap-3 py-2">
+      <div class="relative flex flex-col items-center">
+        <div class="step-dot ${cls}">${s.status==='done'?'✓':s.status==='active'?'●':s.n}</div>
+        ${i<heroPipeline.length-1?`<div class="w-0.5 flex-1 mt-1" style="background:${s.status==='done'?'#2F7D5B':'#E5E1D8'};"></div>`:''}
+      </div>
+      <details class="flex-1 bar" ${s.status==='active'||s.status==='warn'?'open':''}>
+        <summary class="py-1">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div class="text-sm font-medium">${s.t}</div>
+            <div class="flex items-center gap-3 text-xs text-[var(--velora-grey)]">
+              <span>${s.time}</span>
+              <span class="chip">${s.status==='done'?'✓ done':s.status==='active'?'● active':s.status==='warn'?'⚠ advisory':s.status==='block'?'■ blocked':'○ pending'}</span>
+            </div>
+          </div>
+          ${confBar}
+        </summary>
+        <div class="mt-3 p-4 rounded-lg bg-[#FAF7F1] border border-velora text-sm leading-relaxed">
+          <div class="mb-3 font-medium text-navy">${s.digest.summary}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <div class="tiny uppercase tracking-widest text-copper mb-1">What the AI did</div>
+              <ul class="space-y-1 text-xs text-[var(--velora-grey)] list-disc list-inside">${s.digest.actions.map(a=>`<li>${a}</li>`).join('')}</ul>
+            </div>
+            <div>
+              <div class="tiny uppercase tracking-widest text-copper mb-1">Evidence</div>
+              <ul class="space-y-1 text-xs mb-3">${s.digest.evidence.map(e=>`<li class="flex items-center gap-1"><span class="chip">${e}</span></li>`).join('')}</ul>
+              <div class="tiny uppercase tracking-widest text-copper mb-1">Applied controls</div>
+              <div class="flex flex-wrap gap-1">${s.digest.controls.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </li>`;
+}
+
+function fraudRow(label, value, band) {
+  const color = band==='high'?'risk-high':band==='med'?'risk-med':'risk-low';
+  return `<div class="flex items-center justify-between border border-velora rounded p-2"><span>${label}</span><span class="${color} font-semibold">${value}</span></div>`;
+}
+
+// Alternative claim views
+function fraudDetail(c) {
+  return `
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-velora shadow-card p-6">
+      <div class="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <div class="tiny uppercase tracking-widest" style="color:#B23A3A;">Claim · SIU escalation</div>
+          <div class="font-display text-3xl leading-tight">${c.claimant}</div>
+          <div class="text-sm text-[var(--velora-grey)] mt-1">${c.id} · ${c.lob} · Submitted ${c.submitted}</div>
+        </div>
+        <span class="chip" style="background:#F8E3E3;color:#A22E2E;border-color:#E3B2B2;">● SIU — HIGH RISK</span>
+      </div>
+      <div class="mt-4 p-3 rounded-md bg-[#FDEAEA] border border-[#E3B2B2] text-sm">
+        <b>AI alert:</b> Invoice pattern matches claim VEL-2026-079914 (same provider, overlapping line items, 21 days earlier). Duplicate-submission fraud score <b>0.84 (High)</b>. Auto-hold applied. Routed to Special Investigations Unit. No payment will be issued pending investigation.
+      </div>
+    </div>
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-12 xl:col-span-7 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Fraud signals detected</div>
+        <ul class="space-y-3 text-sm">
+          <li class="p-3 rounded-md border border-[#E3B2B2] bg-[#FDEAEA]"><b>Duplicate line items (0.91)</b> — 4 of 6 line items identical to VEL-2026-079914. Same CHOP codes, same quantities.</li>
+          <li class="p-3 rounded-md border border-[#E3B2B2] bg-[#FDEAEA]"><b>Provider watch-list (0.78)</b> — Provider flagged in 2025-Q4 SIU review after statistical outlier pattern (billing 2.3σ above speciality peers).</li>
+          <li class="p-3 rounded-md border border-velora bg-white"><b>Document similarity (0.72)</b> — Invoice layout ~98% identical to prior submission; differs only in claim reference and date.</li>
+          <li class="p-3 rounded-md border border-velora bg-white"><b>Network proximity (0.44)</b> — Provider connected to 2 other claims under review.</li>
+        </ul>
+      </div>
+      <div class="col-span-12 xl:col-span-5 space-y-4">
+        <div class="rounded-2xl border-2 border-[#B23A3A] bg-white shadow-card p-5">
+          <div class="tiny uppercase tracking-widest" style="color:#B23A3A;">SIU Task T-44801</div>
+          <div class="font-display text-lg mb-2">Investigate duplicate billing pattern</div>
+          <div class="text-sm text-[var(--velora-grey)] mb-4">Investigator must compare both invoices, contact provider compliance, and determine whether to decline, request clarification, or refer to authorities under Swiss StGB Art. 146 (fraud) / EU national equivalents.</div>
+          <div class="flex gap-2">
+            <button class="btn-danger flex-1">Decline & notify</button>
+            <button class="btn-outline">Request provider statement</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl border border-velora shadow-card p-5">
+          <div class="tiny uppercase tracking-widest text-copper mb-1">Governance controls</div>
+          <div class="flex flex-wrap gap-1 text-xs">
+            <span class="chip">ISO 42001 A.6.2.5 (Bias testing)</span>
+            <span class="chip">EU AI Act Art. 9 (Risk mgmt)</span>
+            <span class="chip">Solvency II Art. 44</span>
+            <span class="chip">FINMA Circ. 2023/1</span>
+          </div>
+          <div class="mt-3 text-xs text-[var(--velora-grey)]">Every fraud model decision is explainable and appealable. No automatic denial on score alone — investigator review is mandatory.</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function edgeDetail(c){
+  return `
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-velora shadow-card p-6">
+      <div class="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <div class="tiny uppercase tracking-widest text-[var(--velora-grey)]">Claim · RFI issued</div>
+          <div class="font-display text-3xl leading-tight">${c.claimant}</div>
+          <div class="text-sm text-[var(--velora-grey)] mt-1">${c.id} · ${c.lob} · Submitted ${c.submitted}</div>
+        </div>
+        <span class="chip" style="background:#EDEAE2;color:#5A6073;border-color:#D5CFC0;">● Awaiting claimant</span>
+      </div>
+      <div class="mt-4 p-3 rounded-md bg-[#F4F1EB] border border-velora text-sm">
+        <b>AI notice:</b> OCR confidence on medical report was 0.41 — below auto-approval threshold of 0.80. Rather than guess, the system issued an automatic Request-for-Information to the claimant and paused the claim. This is a safety pattern aligned with ISO 42001 A.6.2.6 (human oversight) and EU AI Act Art. 15 (accuracy).
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl border border-velora shadow-card p-6">
+      <div class="tiny uppercase tracking-widest text-copper mb-2">RFI sent</div>
+      <div class="p-4 bg-[#FAF7F1] rounded border border-velora text-sm leading-relaxed">
+        <div class="font-medium mb-2">To: sofia.rinaldi@example.it · Lang: IT</div>
+        <div class="italic text-[var(--velora-grey)]">«Gentile Sofia, per completare la valutazione del Suo sinistro VEL-2026-081253 La preghiamo di inviarci una versione più leggibile del referto medico. Può caricarla nel portale Velora entro 14 giorni. Grazie della collaborazione.»</div>
+      </div>
+    </div>
+  </div>`;
+}
+
+function simpleDetail(c) {
+  return `
+  <div class="space-y-6">
+    <div class="bg-white rounded-2xl border border-velora shadow-card p-6">
+      <div class="flex items-start justify-between flex-wrap gap-4">
+        <div>
+          <div class="tiny uppercase tracking-widest text-[var(--velora-green)]">Claim · Straight-through</div>
+          <div class="font-display text-3xl leading-tight">${c.claimant}</div>
+          <div class="text-sm text-[var(--velora-grey)] mt-1">${c.id} · ${c.lob} · Submitted ${c.submitted}</div>
+        </div>
+        <span class="chip" style="background:#E8F3EC;color:#2F7D5B;border-color:#B9DBC6;">● SETTLED · ${c.currency} ${c.amountApproved}</span>
+      </div>
+      <div class="mt-4 p-3 rounded-md bg-[#F0F8F3] border border-[#B9DBC6] text-sm">
+        <b>AI outcome:</b> Full straight-through processing. Claim ingested, validated, policy-matched, fraud-scored (0.04), benefit-calculated, and paid in <b>14 seconds</b>. No human intervention required; outcome audited and sampled for quality monitoring under ISO 42001 A.9.1.
+      </div>
+    </div>
+    <div class="grid grid-cols-3 gap-4">
+      ${kpi('Cycle time','14 s','From FNOL to payment')}
+      ${kpi('AI confidence', Math.round(c.aiConfidence*100)+'%','All steps > 0.90')}
+      ${kpi('Fraud score', c.fraudScore.toFixed(2), 'Low — no signals')}
+    </div>
+  </div>`;
+}
+function kpi(label,val,sub){
+  return `<div class="kpi-card"><div class="tiny uppercase tracking-widest text-copper mb-1">${label}</div><div class="font-display text-3xl">${val}</div><div class="text-xs text-[var(--velora-grey)] mt-1">${sub}</div></div>`;
+}
+
+// ===== LEADER VIEW =====
+function viewLeader() {
+  return `
+  <div class="space-y-6">
+    <div class="flex items-end justify-between flex-wrap gap-4">
+      <div>
+        <div class="tiny uppercase tracking-widest text-copper">Claims leadership</div>
+        <div class="font-display text-3xl">Team performance · this week</div>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <select class="border border-velora rounded-md p-1.5 text-sm"><option>Team: Inpatient DACH</option><option>Team: Outpatient EU</option><option>Team: SIU</option></select>
+        <select class="border border-velora rounded-md p-1.5 text-sm"><option>This week</option><option>This month</option><option>This quarter</option></select>
+      </div>
+    </div>
+    <div class="grid grid-cols-4 gap-4">
+      ${kpi('Open HITL','37','vs. 52 last week (-29%)')}
+      ${kpi('Avg SLA','2h 14m','vs. target 4h')}
+      ${kpi('AI override rate','4.2%','within tolerance band')}
+      ${kpi('Quality audit pass','97.8%','ISO 42001 A.9.1 sampling')}
+    </div>
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-12 lg:col-span-8 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Operator workload & STP mix (7 days)</div>
+        <canvas id="leaderChart" height="90"></canvas>
+      </div>
+      <div class="col-span-12 lg:col-span-4 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Exception monitor</div>
+        <ul class="space-y-2 text-sm">
+          <li class="p-2 rounded border border-velora flex items-center justify-between"><span>Operator 3 — override rate 12%</span><span class="chip" style="color:#8F6218;">investigate</span></li>
+          <li class="p-2 rounded border border-velora flex items-center justify-between"><span>Fraud-model drift alert (PSI 0.14)</span><span class="chip" style="color:#8F6218;">review</span></li>
+          <li class="p-2 rounded border border-velora flex items-center justify-between"><span>Provider MedArt — billing spike</span><span class="chip">watch</span></li>
+          <li class="p-2 rounded border border-velora flex items-center justify-between"><span>SLA breach — T-44820 (SIU)</span><span class="chip" style="color:#A22E2E;">escalate</span></li>
+        </ul>
+      </div>
+    </div>
+    <div class="bg-white rounded-2xl border border-velora shadow-card p-6">
+      <div class="tiny uppercase tracking-widest text-copper mb-2">Four-eyes register (recent overrides)</div>
+      <table class="w-full text-sm">
+        <thead class="text-left text-xs text-[var(--velora-grey)] uppercase tracking-widest border-b border-velora">
+          <tr><th class="py-2">Time</th><th>Claim</th><th>Operator</th><th>AI reco</th><th>Decision</th><th>Reason</th></tr>
+        </thead>
+        <tbody class="divide-y divide-[var(--velora-border)]">
+          <tr><td class="py-2">10:14</td><td>VEL-2026-081240</td><td>A. Mueller</td><td>Approve 820</td><td class="text-[var(--velora-amber)]">Modify → 620</td><td>Pre-existing sublimit adjustment (R-CVG-04)</td></tr>
+          <tr><td class="py-2">09:52</td><td>VEL-2026-081238</td><td>L. Forster</td><td>Decline</td><td class="text-[var(--velora-green)]">Approve 1,200</td><td>Policy art. 4.3 coverage confirmed (R-OVR-01)</td></tr>
+          <tr><td class="py-2">09:21</td><td>VEL-2026-081232</td><td>M. Rossi</td><td>Approve 4,100</td><td class="text-[var(--velora-green)]">Approve 4,100</td><td>Align with AI (R-ALN-01)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ===== C-LEVEL VIEW =====
+function viewCLevel() {
+  return `
+  <div class="space-y-6">
+    <div class="gradient-navy rounded-2xl p-8 text-ivory">
+      <div class="tiny uppercase tracking-[0.2em] opacity-70 mb-2">Executive dashboard · YTD 2026 · Group consolidated</div>
+      <div class="flex items-start justify-between flex-wrap gap-6">
+        <div class="font-display text-4xl leading-tight">Claims transformation — on track.</div>
+        <div class="flex gap-3">
+          <span class="chip" style="background:#12305C;color:#F7F4EE;border-color:#1F3B6B;">All controls green</span>
+          <span class="chip" style="background:#12305C;color:#F7F4EE;border-color:#1F3B6B;">SOC 2 T-II: attested 2026-02-14</span>
+        </div>
+      </div>
+      <div class="grid grid-cols-5 gap-4 mt-6">
+        ${ckpi('Cycle time', '−41%', '6.2d → 3.7d')}
+        ${ckpi('STP rate', '+23pp', '39% → 62%')}
+        ${ckpi('Loss ratio impact', '−1.8pp', 'vs. 2025 YTD baseline')}
+        ${ckpi('Fraud detected', 'CHF 4.1m', '1:8 recovery ratio')}
+        ${ckpi('NPS', '+17', 'claimant post-claim survey')}
+      </div>
+    </div>
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-12 lg:col-span-7 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Cycle time & STP rate — 6 months</div>
+        <canvas id="clevelChart" height="110"></canvas>
+      </div>
+      <div class="col-span-12 lg:col-span-5 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Claim outcome mix (MTD)</div>
+        <canvas id="clevelDonut" height="110"></canvas>
+      </div>
+    </div>
+    <div class="grid grid-cols-12 gap-6">
+      <div class="col-span-12 lg:col-span-8 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Compliance posture</div>
+        <div class="grid grid-cols-2 md:grid-cols-3 gap-3 text-sm">
+          ${postureCard('ISO 42001 AIMS','Operating','Clauses 4–10 · Annex A · 3 nonconformities closed')}
+          ${postureCard('SOC 2 Type II','Attested','Audit period 2025-07 to 2026-01 · 0 exceptions')}
+          ${postureCard('EU AI Act','Ready','High-risk registration · Art. 9–15 controls live')}
+          ${postureCard('GDPR / revFADP','Current','DPIA v4.2 · 2026-03-12')}
+          ${postureCard('DORA','Operating','3rd-party register · ICT resilience tests Q1/Q3')}
+          ${postureCard('FINMA Circ. 2023/1','Operating','Op-resilience self-assessment 2026')}
+        </div>
+      </div>
+      <div class="col-span-12 lg:col-span-4 bg-white rounded-2xl border border-velora shadow-card p-6">
+        <div class="tiny uppercase tracking-widest text-copper mb-2">Strategic outlook — next 90 days</div>
+        <ul class="space-y-2 text-sm">
+          <li>• Motor line: rollout readiness gate (target 62% STP parity)</li>
+          <li>• Provider network: fraud telemetry v5 (uplift +0.3pp recovery)</li>
+          <li>• ISO 42001 external surveillance audit (Q2)</li>
+          <li>• DORA TLPT exercise window (Q3)</li>
+        </ul>
+      </div>
+    </div>
+  </div>`;
+}
+function ckpi(label, big, sub){
+  return `<div><div class="tiny uppercase opacity-70">${label}</div><div class="font-display text-3xl" style="color:#B8865A;">${big}</div><div class="text-xs opacity-80">${sub}</div></div>`;
+}
+function postureCard(label, status, detail){
+  const color = status==='Attested'||status==='Operating'||status==='Ready'||status==='Current'?'#2F7D5B':'#C08A2E';
+  return `<div class="p-3 rounded border border-velora bg-[#FAF7F1]"><div class="flex items-center gap-2 mb-1"><span class="dot" style="background:${color};"></span><b>${label}</b></div><div class="text-xs text-[var(--velora-grey)]">${status} · ${detail}</div></div>`;
+}
+
+// ===== DOCUMENT CONTENT (inline, rendered into modal body) =====
+const docs = {
+  policy: { title:'Policy Schedule — P-4471-VEL · Velora Premium Health', meta:'Synthetic · demo watermark',
+    body: `
+      <div class="prose max-w-none" style="font-family:'Inter',sans-serif;">
+        <div class="flex items-center justify-between border-b-2 border-[#0B1E3F] pb-3 mb-5">
+          <div>
+            <div style="font-family:'Playfair Display',serif;font-size:1.6rem;font-weight:600;color:#0B1E3F;">Velora Insurance AG</div>
+            <div style="font-size:.75rem;color:#5A6073;letter-spacing:.1em;text-transform:uppercase;">Premium Health Policy · Schedule & IPID</div>
+          </div>
+          <div class="text-right text-xs text-[#5A6073]">Policy P-4471-VEL · Effective 2024-09-01 · Issue 2026-01-01</div>
+        </div>
+        <h3 style="font-family:'Playfair Display',serif;">1 · Parties</h3>
+        <p><b>Insurer:</b> Velora Insurance AG, Bahnhofstrasse 00, Zürich, Switzerland · FINMA licensed · UID: CHE-000.000.000 (fictional).<br/>
+        <b>Policyholder:</b> Elena Vogt, Zürich · Date of birth 1988-02-11.</p>
+        <h3 style="font-family:'Playfair Display',serif;">2 · Cover & Benefits</h3>
+        <ul>
+          <li><b>Inpatient — surgical:</b> CHF 10,000 per event · up to CHF 50,000 per insurance year.</li>
+          <li><b>Outpatient — medical:</b> 90% reimbursement after deductible.</li>
+          <li><b>Therapies & rehabilitation:</b> 100% of agreed scale, max 36 sessions/yr.</li>
+          <li><b>Pharmacy:</b> 80% reimbursement for prescription medication.</li>
+        </ul>
+        <h3 style="font-family:'Playfair Display',serif;">3 · Premium, Deductible, Copay</h3>
+        <p>Annual premium CHF 2,196 · Deductible CHF 500/yr · Copay 10% capped at CHF 700/yr.</p>
+        <h3 style="font-family:'Playfair Display',serif;">4 · Scope of cover</h3>
+        <p><b>4.1</b> Medically necessary treatment delivered by licensed providers within the EEA and Switzerland.<br/>
+        <b>4.2</b> Emergency treatment worldwide, up to 90 days per trip.<br/>
+        <b>4.3</b> <mark style="background:#FDF6EC;padding:0 .25rem;">Inpatient arthroscopic procedures (including meniscus repair) following acute trauma are covered, irrespective of whether prior imaging existed, provided the incident occurred after the waiting period defined in art. 5.2.</mark></p>
+        <h3 style="font-family:'Playfair Display',serif;">5 · Exclusions & waiting periods</h3>
+        <p><b>5.1</b> Cosmetic and non-medically-necessary procedures.<br/>
+        <b>5.2</b> <i>Pre-existing conditions:</i> exclusion applies for 12 months from the policy effective date. After 12 months, previously documented conditions are covered under the standard benefit scale.<br/>
+        <b>5.3</b> Claims where fraud is established (Swiss StGB Art. 146).</p>
+        <h3 style="font-family:'Playfair Display',serif;">6 · AI & data processing</h3>
+        <p>Velora uses AI-assisted claim adjudication. A human operator reviews all decisions that materially affect the claim. You have the right to request full human review (EU AI Act Art. 14 · GDPR Art. 22). Data is processed in EU/CH regions only.</p>
+        <h3 style="font-family:'Playfair Display',serif;">7 · Applicable law</h3>
+        <p>Swiss Insurance Contract Act (VVG); where policyholder is resident in the EU, mandatory provisions of local consumer protection law apply. Complaints: Velora Ombudsman · Swiss Ombudsman for Private Insurance · EDÖB (CH) / national DPA (EU).</p>
+        <div class="mt-6 pt-3 border-t border-[#E5E1D8] text-xs text-[#5A6073]">This is a demonstration document. Velora Insurance AG is fictional. All terms illustrative.</div>
+      </div>`
+  },
+  invoice: { title:'Medical Invoice — MedArt Zürich · 2026-03-18', meta:'Synthetic · demo watermark',
+    body: `
+      <div style="font-family:'Inter',sans-serif;">
+        <div class="flex justify-between border-b-2 border-[#0B1E3F] pb-3 mb-4">
+          <div>
+            <div style="font-family:'Playfair Display',serif;font-size:1.4rem;color:#0B1E3F;font-weight:600;">MedArt Zürich AG</div>
+            <div style="font-size:.7rem;color:#5A6073;">Orthopedic Clinic · Seefeldstrasse · Zürich · CH</div>
+          </div>
+          <div class="text-right text-xs">
+            <div><b>Invoice #</b> 2026-2214</div>
+            <div><b>Date</b> 2026-03-19</div>
+            <div><b>VAT</b> CHE-100.000.001</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-4 text-sm mb-4">
+          <div><b>Patient:</b> Vogt Elena · 1988-02-11 · P-4471-VEL</div>
+          <div><b>Attending:</b> Dr. L. Hofmann, GL-Ortho</div>
+          <div><b>Admission:</b> 2026-03-18 09:40</div>
+          <div><b>Discharge:</b> 2026-03-19 11:15</div>
+        </div>
+        <table class="w-full text-sm border border-[#E5E1D8]">
+          <thead class="bg-[#FAF7F1]">
+            <tr><th class="text-left p-2">Code</th><th class="text-left p-2">Description</th><th class="text-right p-2">Qty</th><th class="text-right p-2">Amount (CHF)</th></tr>
+          </thead>
+          <tbody>
+            <tr class="border-t border-[#E5E1D8]"><td class="p-2">CHOP 81.47</td><td class="p-2">Arthroscopic meniscus repair, right knee</td><td class="text-right p-2">1</td><td class="text-right p-2">2,850.00</td></tr>
+            <tr class="border-t border-[#E5E1D8]"><td class="p-2">TARMED AN.01</td><td class="p-2">Regional anaesthesia</td><td class="text-right p-2">1</td><td class="text-right p-2">640.00</td></tr>
+            <tr class="border-t border-[#E5E1D8]"><td class="p-2">CHOP OP.RM</td><td class="p-2">Operating-room use (90 min)</td><td class="text-right p-2">1</td><td class="text-right p-2">420.00</td></tr>
+            <tr class="border-t border-[#E5E1D8]"><td class="p-2">HOT-1N</td><td class="p-2">Inpatient stay (1 night, standard room)</td><td class="text-right p-2">1</td><td class="text-right p-2">290.00</td></tr>
+            <tr class="border-t border-[#E5E1D8]"><td class="p-2">PHARM</td><td class="p-2">Peri-operative pharmacy</td><td class="text-right p-2">1</td><td class="text-right p-2">120.00</td></tr>
+          </tbody>
+          <tfoot class="bg-[#FAF7F1] font-semibold">
+            <tr><td colspan="3" class="p-2 text-right">Total (incl. 0% VAT medical services)</td><td class="p-2 text-right">CHF 4,320.00</td></tr>
+          </tfoot>
+        </table>
+        <div class="mt-4 text-xs text-[#5A6073]">ICD-10-GM: S83.5 · CHOP: 81.47 · Diagnosis: Traumatic meniscus tear, right knee. Demonstration invoice, no payment obligation.</div>
+      </div>`
+  },
+  referral: { title:'Referral Letter — Dr. Meier GP · 2026-03-12', meta:'Synthetic · demo watermark',
+    body: `
+      <div style="font-family:'Inter',sans-serif;font-size:.9rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#0B1E3F;font-weight:600;margin-bottom:.5rem;">Dr. med. Katharina Meier · Hausarztpraxis</div>
+        <div style="font-size:.7rem;color:#5A6073;margin-bottom:1rem;">Stadelhoferstrasse · 8001 Zürich · Tel. 044 000 00 00</div>
+        <div style="margin-bottom:1rem;"><b>To:</b> Orthopaedic Specialist · MedArt Zürich AG</div>
+        <div style="margin-bottom:1rem;"><b>Patient:</b> Vogt Elena · 1988-02-11</div>
+        <p><b>Reason for referral:</b> Suspected right knee meniscus tear following ski trauma (2026-03-10). Patient reports localised pain, limited range of motion, moderate swelling. MRI requested, results confirm grade-3 tear of the medial meniscus. Arthroscopic assessment and repair recommended. No current infection, INR within normal limits, fit for day surgery.</p>
+        <p style="margin-top:1rem;">Please contact practice for prior imaging. Thank you.</p>
+        <p style="margin-top:2rem;">K. Meier MD</p>
+      </div>`
+  },
+  prescription: { title:'Prescription — 2026-03-19', meta:'Synthetic · demo watermark',
+    body: `
+      <div style="font-family:'Inter',sans-serif;font-size:.9rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#0B1E3F;font-weight:600;">MedArt Zürich AG — Rx</div>
+        <div style="font-size:.7rem;color:#5A6073;margin-bottom:1rem;">Pharmacy order · Patient Vogt Elena, 1988-02-11</div>
+        <ul style="list-style:disc;margin-left:1.2rem;line-height:1.6;">
+          <li>Ibuprofen 600 mg · N30 · 1-0-1, 7 days (with meals)</li>
+          <li>Pantoprazol 20 mg · N14 · 1-0-0, 7 days</li>
+          <li>Tramadol 50 mg · N10 · at night if needed (max 3/day)</li>
+          <li>Enoxaparin 40 mg s.c. · N10 · daily prophylaxis for 10 days</li>
+        </ul>
+        <div style="margin-top:1.5rem;">Dr. L. Hofmann</div>
+      </div>`
+  },
+  report: { title:'Discharge Summary — 2026-03-19', meta:'Synthetic · demo watermark',
+    body: `
+      <div style="font-family:'Inter',sans-serif;font-size:.9rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#0B1E3F;font-weight:600;">Discharge Summary</div>
+        <div style="font-size:.7rem;color:#5A6073;margin-bottom:1rem;">MedArt Zürich AG · Orthopaedics</div>
+        <p><b>Patient:</b> Vogt Elena · 1988-02-11 · P-4471-VEL<br/>
+        <b>Admission:</b> 2026-03-18 09:40 · <b>Discharge:</b> 2026-03-19 11:15</p>
+        <p><b>Diagnosis (ICD-10-GM):</b> S83.5 — Tear of meniscus (medial), right knee (traumatic).</p>
+        <p><b>Procedure (CHOP):</b> 81.47 — Arthroscopic meniscus repair, right knee.</p>
+        <p><b>Course:</b> Day-surgery admission, regional anaesthesia, uncomplicated arthroscopic repair, one overnight observation, uneventful recovery, mobilised on crutches at discharge.</p>
+        <p><b>Follow-up:</b> Outpatient physiotherapy 2×/week for 6 weeks, suture removal in 10–14 days. No work for 3 weeks (desk-based duties may resume earlier).</p>
+        <p style="margin-top:1rem;">Dr. L. Hofmann · Orthopaedic Surgeon · 2026-03-19</p>
+      </div>`
+  },
+  id: { title:'Claimant ID (redacted) — E. Vogt', meta:'Synthetic · demo watermark',
+    body: `
+      <div style="font-family:'Inter',sans-serif;font-size:.9rem;">
+        <div style="padding:1rem;border:1px solid #E5E1D8;border-radius:.5rem;background:#FAF7F1;max-width:380px;">
+          <div style="font-family:'Playfair Display',serif;font-size:1rem;color:#0B1E3F;font-weight:600;">Schweizer Identitätskarte (DEMO)</div>
+          <div style="font-size:.7rem;color:#5A6073;margin-bottom:.5rem;">Synthetic · illustrative only</div>
+          <div style="display:grid;grid-template-columns:1fr 2fr;gap:.5rem;font-size:.8rem;">
+            <div style="color:#5A6073;">Surname</div><div>Vogt</div>
+            <div style="color:#5A6073;">Given name</div><div>Elena</div>
+            <div style="color:#5A6073;">DOB</div><div>1988-02-11</div>
+            <div style="color:#5A6073;">Nationality</div><div>CH</div>
+            <div style="color:#5A6073;">Document #</div><div>C00000000 (redacted)</div>
+            <div style="color:#5A6073;">Valid until</div><div>2031-05-10</div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;font-size:.75rem;color:#5A6073;">Biometric data not shown. For the demo, Velora's KYC verified name + DOB against policyholder record with 0.99 confidence.</div>
+      </div>`
+  },
+  bank: { title:'Bank details / SEPA mandate', meta:'Synthetic · demo watermark',
+    body: `
+      <div style="font-family:'Inter',sans-serif;font-size:.9rem;">
+        <div style="font-family:'Playfair Display',serif;font-size:1.2rem;color:#0B1E3F;font-weight:600;">SEPA / IBAN mandate — payout instruction</div>
+        <table style="border-collapse:collapse;margin-top:1rem;">
+          <tr><td style="padding:.25rem 1rem .25rem 0;color:#5A6073;">Account holder</td><td>Elena Vogt</td></tr>
+          <tr><td style="padding:.25rem 1rem .25rem 0;color:#5A6073;">IBAN</td><td>CH00 0000 0000 0000 0000 0 (demo)</td></tr>
+          <tr><td style="padding:.25rem 1rem .25rem 0;color:#5A6073;">BIC</td><td>ZKBKCHZZ80A (demo)</td></tr>
+          <tr><td style="padding:.25rem 1rem .25rem 0;color:#5A6073;">Reference</td><td>VEL-2026-081247</td></tr>
+          <tr><td style="padding:.25rem 1rem .25rem 0;color:#5A6073;">Mandate</td><td>Payout only · no direct-debit authority</td></tr>
+        </table>
+        <div style="margin-top:1rem;font-size:.75rem;color:#5A6073;">For the demo, IBAN is a placeholder. Real payouts would be routed through ISO 20022 pain.001 messages via Velora's treasury gateway (EU rails + SIC for CHF).</div>
+      </div>`
+  }
+};
+function openDoc(kind){
+  const d = docs[kind] || docs.policy;
+  document.getElementById('doc-title').textContent = d.title;
+  document.getElementById('doc-meta').textContent = d.meta;
+  document.getElementById('doc-body').innerHTML = d.body;
+  const m = document.getElementById('doc-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeDoc(){
+  const m = document.getElementById('doc-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+
+// HITL modal
+function openHITL(){
+  const m = document.getElementById('hitl-modal');
+  m.classList.remove('hidden'); m.classList.add('flex');
+}
+function closeHITL(){
+  const m = document.getElementById('hitl-modal');
+  m.classList.add('hidden'); m.classList.remove('flex');
+}
+function submitHITL(){
+  state.hitlResolved = true;
+  // Mark pipeline steps 8, 9, 10 complete visually
+  heroPipeline[7].status='done'; heroPipeline[7].time='10:41:08'; heroPipeline[7].conf=0.99;
+  heroPipeline[8].status='done'; heroPipeline[8].time='10:41:24'; heroPipeline[8].conf=0.99;
+  heroPipeline[9].status='done'; heroPipeline[9].time='10:41:47'; heroPipeline[9].conf=0.99;
+  closeHITL();
+  render();
+}
+
+// ===== RENDER =====
+const viewLabels = {
+  home: 'Home',
+  claimant: 'Claimant Portal',
+  operator: 'Operator Console',
+  leader: 'Claims Leader Dashboard',
+  clevel: 'C-Level Dashboard'
+};
+function breadcrumbBar() {
+  if (state.view === 'home') return '';
+  return `
+  <div class="breadcrumb">
+    <button onclick="setView('home')" class="back-btn">← Back to Home</button>
+    <span class="sep">/</span>
+    <a onclick="setView('home')">Home</a>
+    <span class="sep">›</span>
+    <span class="current">${viewLabels[state.view] || state.view}</span>
+  </div>`;
+}
+function updateNavHighlight() {
+  ['home','claimant','operator','leader','clevel'].forEach(v => {
+    const el = document.getElementById('nav-' + v);
+    if (el) el.classList.toggle('active', v === state.view);
+    const tab = document.getElementById('tab-' + v);
+    if (tab) tab.classList.toggle('active', v === state.view);
+  });
+}
+function render() {
+  let html = breadcrumbBar();
+  if (state.view==='home') html += viewHome();
+  else if (state.view==='claimant') html += viewClaimant();
+  else if (state.view==='operator') html += viewOperator();
+  else if (state.view==='leader') html += viewLeader();
+  else if (state.view==='clevel') html += viewCLevel();
+  app().innerHTML = html;
+  updateNavHighlight();
+  // Language sim: show a banner translated into selected language at top of views
+  if (state.lang !== 'EN') {
+    const banners = {
+      DE: 'Mehrsprachiger Modus aktiv · alle Kommunikationen in Deutsch verfasst · Demo-Inhalt auf Englisch',
+      FR: 'Mode multilingue actif · communications rédigées en français · contenu de démonstration en anglais',
+      IT: 'Modalità multilingue attiva · comunicazioni in italiano · contenuto demo in inglese'
+    };
+    const bar = document.createElement('div');
+    bar.className = 'mb-6 p-2 rounded bg-[#FDF6EC] border border-[var(--velora-copper)]/30 text-xs text-[#8F6740]';
+    bar.innerHTML = '<b>Language · '+state.lang+':</b> '+banners[state.lang];
+    app().prepend(bar);
+  }
+  // Draw charts where present
+  if (state.view==='leader') drawLeader();
+  if (state.view==='clevel') drawCLevel();
+}
+
+function drawLeader() {
+  const ctx = document.getElementById('leaderChart'); if (!ctx) return;
+  new Chart(ctx, {
+    type:'bar',
+    data: {
+      labels:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+      datasets:[
+        {label:'STP (auto)', data:[120,142,155,138,150,68,42], backgroundColor:'#B8865A'},
+        {label:'HITL (human)', data:[34,41,37,29,33,10,6], backgroundColor:'#0B1E3F'}
+      ]
+    },
+    options:{ responsive:true, scales:{ x:{stacked:true}, y:{stacked:true}}, plugins:{legend:{position:'bottom'}}}
+  });
+}
+function drawCLevel() {
+  const ctx = document.getElementById('clevelChart'); if (ctx) new Chart(ctx, {
+    type:'line',
+    data:{
+      labels:['Nov','Dec','Jan','Feb','Mar','Apr'],
+      datasets:[
+        {label:'Cycle time (days)', data:[6.2,5.8,5.1,4.4,3.9,3.7], borderColor:'#B8865A', backgroundColor:'rgba(184,134,90,.15)', tension:.3, yAxisID:'y'},
+        {label:'STP rate (%)', data:[39,44,48,53,58,62], borderColor:'#0B1E3F', backgroundColor:'rgba(11,30,63,.15)', tension:.3, yAxisID:'y1'}
+      ]
+    },
+    options:{ responsive:true, plugins:{legend:{position:'bottom'}}, scales:{
+      y:{position:'left', title:{display:true,text:'Cycle time (days)'}},
+      y1:{position:'right', title:{display:true,text:'STP rate (%)'}, grid:{drawOnChartArea:false}}
+    }}
+  });
+  const d = document.getElementById('clevelDonut'); if (d) new Chart(d, {
+    type:'doughnut',
+    data:{ labels:['STP settled','HITL approved','HITL modified','Declined','Fraud held'], datasets:[{data:[62,24,6,5,3], backgroundColor:['#B8865A','#0B1E3F','#1F6B6E','#5A6073','#B23A3A']}]},
+    options:{ plugins:{legend:{position:'bottom'}}}
+  });
+}
+
+// INIT
+render();
+</script>
+</body>
+</html>
